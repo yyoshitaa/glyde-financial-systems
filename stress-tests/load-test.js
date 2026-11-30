@@ -109,7 +109,7 @@ function getBalance(accounts, accountId, label) {
 async function main() {
   validateConfiguration();
 
-  console.log('\nApex Ledger — Controlled Transfer Load Test');
+  console.log('\nGlyde — Controlled Transfer Load Test');
   console.log(`API: ${API_URL}`);
   console.log(`Requests: ${REQUESTS}`);
   console.log(`Concurrency: ${CONCURRENCY}`);

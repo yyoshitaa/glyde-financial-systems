@@ -313,7 +313,7 @@ app.post(
 app.get('/health', (_req, res) => {
   res.json({
     status: 'UP',
-    message: 'Bank Management System API is running'
+    message: 'Glyde Financial API is running'
   });
 });
 

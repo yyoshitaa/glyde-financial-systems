@@ -1,2 +1,214 @@
 
-/* App-specific styles */
+/* ========================================
+   GLYDE. — Visual Theme
+   ======================================== */
+
+:root {
+  --glyde-bg: #E8E6E8;
+  --glyde-primary: #7E7EC2;
+  --glyde-primary-dark: #5F5FA5;
+  --glyde-card: #F5F3F5;
+  --glyde-input: #FFFFFF;
+  --glyde-text: #514F67;
+  --glyde-muted: #898697;
+  --glyde-border: #D7D3DA;
+}
+
+/* ========================================
+   GLOBAL BACKGROUNDS
+   ======================================== */
+
+body,
+.min-h-screen {
+  background-color: var(--glyde-bg);
+  color: var(--glyde-text);
+}
+
+/* Cards and panels */
+
+.bg-slate-900\/80,
+.bg-slate-900\/50 {
+  background-color: var(--glyde-card);
+}
+
+.bg-slate-950,
+.bg-slate-950\/60,
+.bg-slate-950\/40 {
+  background-color: #EDEBED;
+}
+
+/* ========================================
+   TYPOGRAPHY
+   ======================================== */
+
+.text-white,
+.text-slate-100,
+.text-slate-200,
+.text-slate-300 {
+  color: var(--glyde-text);
+}
+
+.text-slate-400,
+.text-slate-500,
+.text-slate-600 {
+  color: var(--glyde-muted);
+}
+
+.text-indigo-300,
+.text-indigo-400 {
+  color: var(--glyde-primary);
+}
+
+/* ========================================
+   BORDERS
+   ======================================== */
+
+.border-slate-800,
+.border-slate-800\/80,
+.border-slate-800\/50,
+.border-slate-700 {
+  border-color: var(--glyde-border);
+}
+
+.border-indigo-500\/30,
+.border-indigo-800\/50 {
+  border-color: #C4C1DC;
+}
+
+/* ========================================
+   LAVENDER BRAND ELEMENTS
+   ======================================== */
+
+.bg-indigo-600,
+.hover\:bg-indigo-500:hover {
+  background-color: var(--glyde-primary);
+}
+
+/* ========================================
+   NAVIGATION
+   ======================================== */
+
+header {
+  background-color: rgba(245, 243, 245, 0.92) !important;
+  border-color: var(--glyde-border) !important;
+}
+
+/* Logout button */
+
+header button.bg-slate-800,
+header button.bg-slate-800:hover {
+  background-color: var(--glyde-primary) !important;
+  color: #FFFFFF !important;
+  border-color: var(--glyde-primary) !important;
+}
+
+header button.bg-slate-800 svg {
+  color: #FFFFFF !important;
+}
+
+/* ========================================
+   ACTION BUTTONS
+   ======================================== */
+
+/* Shared lavender buttons: New key and Send transfer */
+
+button.bg-indigo-950\/50,
+button.bg-indigo-950\/50:hover,
+button.bg-indigo-600,
+button.bg-indigo-600:hover {
+  background-color: var(--glyde-primary) !important;
+  color: #FFFFFF !important;
+  border-color: var(--glyde-primary) !important;
+}
+
+button.bg-indigo-950\/50 svg,
+button.bg-indigo-600 svg {
+  color: #FFFFFF !important;
+}
+
+/* Deposit and withdrawal buttons */
+
+button.bg-emerald-600,
+button.bg-emerald-600:hover,
+button.bg-rose-600,
+button.bg-rose-600:hover {
+  color: #FFFFFF !important;
+}
+
+/* General button transitions */
+
+button {
+  transition: all 180ms ease;
+}
+
+/* ========================================
+   INPUTS
+   ======================================== */
+
+input,
+select,
+textarea {
+  background-color: var(--glyde-input) !important;
+  color: var(--glyde-text) !important;
+  border-color: var(--glyde-border) !important;
+}
+
+input::placeholder {
+  color: var(--glyde-muted);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--glyde-primary) !important;
+  outline: none;
+}
+
+/* ========================================
+   ACCOUNT REQUIREMENT MESSAGE
+   ======================================== */
+
+.text-xs.text-slate-500.mb-4 {
+  color: var(--glyde-text) !important;
+}
+
+/* ========================================
+   SOFTER PANELS AND SHADOWS
+   ======================================== */
+
+.rounded-2xl {
+  border-radius: 1.25rem;
+}
+
+.rounded-xl {
+  border-radius: 1rem;
+}
+
+.shadow-xl,
+.shadow-2xl {
+  box-shadow: 0 8px 30px rgba(81, 79, 103, 0.07);
+}
+
+.glyde-pagination-button {
+  background-color: #7c3aed !important;
+  border: 1px solid #6d28d9 !important;
+  color: #ffffff !important;
+}
+
+.glyde-pagination-button:hover:not(:disabled) {
+  background-color: #6d28d9 !important;
+}
+
+.glyde-pagination-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Glyde account currency badge */
+
+.glyde-currency-badge {
+  background-color: #f3e8ff !important;
+  color: #581c87 !important;
+  border: 1px solid #c084fc !important;
+  font-weight: 600;
+}

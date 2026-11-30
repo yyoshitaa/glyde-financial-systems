@@ -43,7 +43,7 @@ async function startServer() {
 
     const server = app.listen(PORT, () => {
       console.log(
-        `Bank Management System API is running on port ${PORT}`
+        `Glyde Financial API is running on port ${PORT}`
       );
     });
 

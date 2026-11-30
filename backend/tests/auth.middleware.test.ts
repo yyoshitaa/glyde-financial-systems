@@ -31,8 +31,8 @@ function createToken(payload: object = {
 }) {
   return jwt.sign(payload, TEST_SECRET, {
     algorithm: 'HS256',
-    issuer: 'apex-ledger-api',
-    audience: 'apex-ledger-client',
+    issuer: 'glyde-api',
+    audience: 'glyde-client',
     expiresIn: '1h',
   });
 }
@@ -116,8 +116,8 @@ describe('authenticateToken middleware', () => {
       TEST_SECRET,
       {
         algorithm: 'HS256',
-        issuer: 'apex-ledger-api',
-        audience: 'apex-ledger-client',
+        issuer: 'glyde-api',
+        audience: 'glyde-client',
       }
     );
 
@@ -140,8 +140,8 @@ describe('authenticateToken middleware', () => {
       'wrong-secret',
       {
         algorithm: 'HS256',
-        issuer: 'apex-ledger-api',
-        audience: 'apex-ledger-client',
+        issuer: 'glyde-api',
+        audience: 'glyde-client',
         expiresIn: '1h',
       }
     );
@@ -166,7 +166,7 @@ describe('authenticateToken middleware', () => {
       {
         algorithm: 'HS256',
         issuer: 'wrong-issuer',
-        audience: 'apex-ledger-client',
+        audience: 'glyde-client',
         expiresIn: '1h',
       }
     );
@@ -190,7 +190,7 @@ describe('authenticateToken middleware', () => {
       TEST_SECRET,
       {
         algorithm: 'HS256',
-        issuer: 'apex-ledger-api',
+        issuer: 'glyde-api',
         audience: 'wrong-audience',
         expiresIn: '1h',
       }

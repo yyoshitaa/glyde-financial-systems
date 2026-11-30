@@ -2,7 +2,7 @@
 
 ## 1. Deployment Status
 
-Apex Ledger is currently a locally developed and tested full-stack banking
+glyde. is currently a locally developed and tested full-stack banking
 simulation application.
 
 The project has passed backend tests, frontend linting, production builds,
@@ -171,7 +171,7 @@ Expected response:
 
     {
       "status": "UP",
-      "message": "Bank Management System API is running"
+      "message": "Glyde Financial API is running"
     }
 
 Verify that the application can connect to PostgreSQL and Redis.

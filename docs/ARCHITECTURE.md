@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-Apex Ledger follows a client-server architecture with a React frontend, an Express and TypeScript backend, PostgreSQL for persistent financial data, and Redis for supporting fast application operations.
+glyde. follows a client-server architecture with a React frontend, an Express and TypeScript backend, PostgreSQL for persistent financial data, and Redis for supporting fast application operations.
 
 The backend is responsible for authentication, validation, transaction processing, and ledger integrity.
 

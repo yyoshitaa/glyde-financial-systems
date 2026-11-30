@@ -47,8 +47,8 @@ export const authenticateToken = (
   try {
     const decoded = jwt.verify(token, getJwtSecret(), {
       algorithms: ['HS256'],
-      issuer: 'apex-ledger-api',
-      audience: 'apex-ledger-client',
+      issuer: 'glyde-api',
+      audience: 'glyde-client',
       maxAge: '1h'
     });
 

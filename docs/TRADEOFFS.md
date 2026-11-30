@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-Apex Ledger was designed to demonstrate financial transaction integrity, concurrency safety, and maintainable full-stack application architecture.
+glyde. was designed to demonstrate financial transaction integrity, concurrency safety, and maintainable full-stack application architecture.
 
 This document explains the major engineering decisions and their trade-offs.
 

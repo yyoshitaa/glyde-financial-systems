@@ -48,8 +48,8 @@ export class AuthService {
       {
   algorithm: 'HS256',
   expiresIn: JWT_EXPIRES_IN,
-  issuer: 'apex-ledger-api',
-  audience: 'apex-ledger-client'
+  issuer: 'glyde-api',
+  audience: 'glyde-client'
 }
     );
 
@@ -87,8 +87,8 @@ export class AuthService {
       {
   algorithm: 'HS256',
   expiresIn: JWT_EXPIRES_IN,
-  issuer: 'apex-ledger-api',
-  audience: 'apex-ledger-client'
+  issuer: 'glyde-api',
+  audience: 'glyde-client'
 }
     );
 

@@ -70,8 +70,8 @@ describe('AuthService', () => {
         result.token,
         process.env.JWT_SECRET!,
         {
-          issuer: 'apex-ledger-api',
-          audience: 'apex-ledger-client',
+          issuer: 'glyde-api',
+          audience: 'glyde-client',
           algorithms: ['HS256'],
         }
       );

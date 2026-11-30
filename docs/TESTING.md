@@ -1,6 +1,6 @@
-# Apex Ledger Testing Guide
+# glyde. Testing Guide
 
-This document describes the automated testing, build verification, concurrency testing, and performance testing procedures for Apex Ledger.
+This document describes the automated testing, build verification, concurrency testing, and performance testing procedures for glyde.
 
 ## Testing Stack
 

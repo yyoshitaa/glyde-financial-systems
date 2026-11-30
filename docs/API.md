@@ -1,4 +1,4 @@
-# Apex Ledger API Reference
+# glyde. API Reference
 
 A REST API for a multi-currency wallet and double-entry settlement ledger.
 
@@ -365,7 +365,7 @@ Example:
 ```json
 {
   "status": "UP",
-  "message": "Bank Management System API is running"
+  "message": "Glyde Financial API is running"
 }
 ```
 

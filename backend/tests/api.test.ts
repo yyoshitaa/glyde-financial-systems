@@ -42,8 +42,8 @@ const createToken = (options: jwt.SignOptions = {}) =>
     {
       algorithm: 'HS256',
       expiresIn: '1h',
-      issuer: 'apex-ledger-api',
-      audience: 'apex-ledger-client',
+      issuer: 'glyde-api',
+      audience: 'glyde-client',
       ...options,
     }
   );
@@ -70,7 +70,7 @@ beforeEach(() => {
   vi.mocked(LedgerService.executeTransfer).mockReset();
 });
 
-describe('Bank Management System API', () => {
+describe('Glyde Financial API', () => {
   it('should return HTTP 200 from the health endpoint', async () => {
     const response = await request(app).get('/health');
 

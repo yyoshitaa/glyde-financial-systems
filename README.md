@@ -1,13 +1,15 @@
-# Apex Ledger
-### High-Concurrency Banking & FinTech Ledger Platform
+# glyde.
+### Banking Operations & Financial Transaction Platform
 
-A full-stack FinTech application focused on secure financial transactions, double-entry accounting, and concurrency-safe ledger operations.
+**Money moves. Confidence stays.**
 
-Apex Ledger demonstrates how a financial backend can maintain transaction integrity under concurrent workloads through PostgreSQL ACID transactions, deterministic account locking, and idempotent request handling.
+glyde. is a full-stack financial application focused on secure account management, reliable transaction processing, and accurate financial recordkeeping.
 
-Unlike a conventional banking CRUD application, account balances are derived from a double-entry ledger rather than maintained as directly editable balance fields.
+Built around double-entry accounting principles, glyde. demonstrates how financial applications can maintain transaction integrity under concurrent workloads through PostgreSQL ACID transactions, deterministic account locking, and idempotent request handling.
 
-**Key engineering highlights**
+Rather than relying on directly editable account balances, glyde. derives account balances from ledger entries, providing a consistent foundation for financial operations and transaction reconciliation.
+
+**Key Engineering Highlights**
 - Double-entry bookkeeping with ledger-derived account balances
 - Concurrency-safe peer-to-peer transfers using PostgreSQL row-level locking
 - Idempotency protection against duplicate financial requests
@@ -22,13 +24,12 @@ Unlike a conventional banking CRUD application, account balances are derived fro
 - Deposits and withdrawals through internal system accounts
 - Double-entry ledger accounting
 - PostgreSQL ACID transactions
-- Account locking to protect concurrent transfers
+- Deterministic account locking to protect concurrent transfers
 - Idempotency protection against duplicate requests
 - Redis integration
 - Transaction history with pagination
 - Frontend dashboard built with React and TypeScript
 - Automated backend tests
-
 
 ## Engineering Challenges & Solutions
 
@@ -36,7 +37,7 @@ Unlike a conventional banking CRUD application, account balances are derived fro
 |---|---|
 | Concurrent transfers and double-spending | PostgreSQL ACID transactions, row-level locking, and deterministic account-lock ordering |
 | Duplicate financial requests | User-scoped idempotency keys, PostgreSQL unique constraints, and Redis response caching |
-| Financial data consistency | Double-entry ledger with debit and credit entries |
+| Financial data consistency | Double-entry ledger with corresponding debit and credit entries |
 | Balance accuracy | Account balances derived from ledger entries |
 | Unauthorized account access | JWT authentication and user-scoped account ownership checks |
 | Transaction atomicity | PostgreSQL database transactions |
@@ -144,6 +145,7 @@ The instructions below use macOS and Homebrew for local Redis installation.
 git clone <repository-url>
 cd bank-management-system
 ```
+
 ### 2. Install and start Redis
 
 On macOS with Homebrew:
@@ -242,11 +244,13 @@ Transfers use PostgreSQL transactions and deterministic account-locking order to
 
 Idempotency keys help prevent duplicate financial operations when clients retry requests.
 
-Account balances are calculated from ledger entries.
+Account balances are calculated from ledger entries rather than directly editable balance fields.
 
 **Important:** Deposits and withdrawals are simulated internal ledger postings. They do not connect to a real bank, payment processor, or external settlement network. A matching system clearing account must exist for the relevant currency.
 
-### Verification Results
+## Verification Results
+
+The following results were obtained during local development and controlled testing:
 
 - Backend TypeScript build: passed
 - Backend automated tests: 105 tests passed
@@ -257,7 +261,8 @@ Account balances are calculated from ledger entries.
 - Concurrent requests: 5
 - Ledger reconciliation: passed on both runs
 
-Previously recorded local load-test benchmark:
+**Previously recorded local load-test benchmark:**
+
 - Throughput: 538.85 requests/second
 - Average response time: 8.72 ms
 - P95 response time: 19.37 ms
@@ -266,16 +271,17 @@ These are local development test results from a controlled environment. They do 
 
 ## Current Project Status
 
-Core banking functionality, frontend development, automated testing, concurrency verification, and project documentation are complete. Remaining work includes actual production deployment, final production-readiness review, and portfolio/demo preparation.
+Core banking functionality, frontend development, automated testing, concurrency verification, and project documentation are complete.
+
+Remaining work includes actual production deployment, final production-readiness review, and portfolio/demo preparation.
 
 ## Disclaimer
 
-This is an educational FinTech project. It is not a real banking service and must not be used to store, transfer, or manage actual funds.
+glyde. is an independently developed educational financial application. It is not a real banking service and must not be used to store, transfer, or manage actual funds.
 
 ## Controlled Load Testing
 
-The project includes a controlled concurrent transfer test that sends requests
-through the authenticated transfer API and verifies the resulting wallet balances.
+The project includes a controlled concurrent transfer test that sends requests through the authenticated transfer API and verifies the resulting wallet balances.
 
 ### Prerequisites
 
@@ -285,8 +291,7 @@ through the authenticated transfer API and verifies the resulting wallet balance
 - The sender wallet must have sufficient funds for all requested transfers.
 - The sender and receiver must be different users and have different wallet IDs.
 
-Use dedicated test accounts and disposable test funds. This script performs real
-ledger postings in the configured database.
+Use dedicated test accounts and disposable test funds. This script performs real ledger postings in the configured database.
 
 ### Configuration
 
@@ -302,7 +307,7 @@ Set the following environment variables:
 | `LOAD_TEST_SENDER_ID` | Sender SGD wallet ID |
 | `LOAD_TEST_RECEIVER_ID` | Receiver SGD wallet ID |
 
-Optional settings:
+**Optional settings:**
 
 | Variable | Default | Description |
 |---|---:|---|
@@ -311,10 +316,9 @@ Optional settings:
 | `LOAD_TEST_REQUESTS` | `20` | Number of transfer requests (maximum 20) |
 | `LOAD_TEST_CONCURRENCY` | `5` | Number of concurrent workers |
 
-### Run the test
+### Run the Test
 
-Export the required variables in your terminal, replacing the placeholders
-with your dedicated test-account details:
+Export the required variables in your terminal, replacing the placeholders with your dedicated test-account details:
 
 ```bash
 export CONFIRM_LOAD_TEST=true
@@ -326,7 +330,6 @@ export LOAD_TEST_SENDER_ID="your-sender-wallet-id"
 export LOAD_TEST_RECEIVER_ID="your-receiver-wallet-id"
 
 node stress-tests/load-test.js
-
 ```
 
 The script authenticates both users, verifies wallet ownership and currency, checks the sender's available balance, and submits concurrent transfers with unique idempotency keys.

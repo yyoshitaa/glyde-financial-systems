@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   ArrowRightLeft,
@@ -56,6 +57,14 @@ interface TransferResult {
   error?: string;
 }
 
+interface TransactionPagination {
+  page: number;
+  totalPages: number;
+  total: number;
+  hasPreviousPage: boolean;
+  hasNextPage: boolean;
+}
+
 type AuthMode = 'login' | 'register';
 
 // ==========================================
@@ -95,7 +104,6 @@ export default function App() {
   const [postingLoading, setPostingLoading] = useState(false);
   const [postingResult, setPostingResult] = useState('');
 
-
   // Transfers
   const [senderId, setSenderId] = useState('');
   const [receiverId, setReceiverId] = useState('');
@@ -111,15 +119,14 @@ export default function App() {
   const [history, setHistory] = useState<TransferResult[]>([]);
 
   // Transactions
-const [transactions, setTransactions] = useState<Transaction[]>([]);
-const [loadingTransactions, setLoadingTransactions] = useState(false);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loadingTransactions, setLoadingTransactions] = useState(false);
+  const [transactionPage, setTransactionPage] = useState(1);
 
-const [transactionPage, setTransactionPage] = useState(1);
+  const [transactionPagination, setTransactionPagination] =
+    useState<TransactionPagination | null>(null);
 
-const [transactionPagination, setTransactionPagination] =
-  useState<TransactionPagination | null>(null);
-
-const TRANSACTIONS_PER_PAGE = 10;
+  const TRANSACTIONS_PER_PAGE = 10;
 
   // ==========================================
   // AUTHENTICATION
@@ -153,8 +160,8 @@ const TRANSACTIONS_PER_PAGE = 10;
 
       setAuthMessage(
         authMode === 'login'
-          ? 'Login successful.'
-          : 'Registration successful.'
+          ? 'Welcome back to glyde.'
+          : 'Your glyde. account is ready.'
       );
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
@@ -206,6 +213,7 @@ const TRANSACTIONS_PER_PAGE = 10;
       const data = await fetchAccounts();
 
       setAccounts(data);
+
       setPostingAccountId((current) =>
         data.some((account) => account.id === current)
           ? current
@@ -244,66 +252,61 @@ const TRANSACTIONS_PER_PAGE = 10;
   // ==========================================
 
   const loadTransactions = useCallback(
-  async (page: number = transactionPage) => {
-    if (!localStorage.getItem('auth_token')) return;
+    async (page: number = transactionPage) => {
+      if (!localStorage.getItem('auth_token')) return;
 
-    setLoadingTransactions(true);
+      setLoadingTransactions(true);
 
-    try {
+      try {
+        const data = await fetchTransactions(
+          page,
+          TRANSACTIONS_PER_PAGE
+        );
 
-const data = await fetchTransactions(
-  page,
-  TRANSACTIONS_PER_PAGE
-);
+        // Defensive handling: never allow undefined transactions.
+        setTransactions(
+          Array.isArray(data?.transactions) ? data.transactions : []
+        );
 
+        setTransactionPagination(data?.pagination ?? null);
+        setTransactionPage(page);
+      } catch (error) {
+        console.error('Failed to load transactions:', error);
 
-// Defensive handling: never allow undefined transactions.
-setTransactions(
-  Array.isArray(data?.transactions) ? data.transactions : []
-);
-
-setTransactionPagination(data?.pagination ?? null);
-
-      setTransactionPage(page);
-
-    } catch (error) {
-      console.error('Failed to load transactions:', error);
-
-      if (
-        axios.isAxiosError(error) &&
-        error.response?.status === 401
-      ) {
-        handleLogout();
-      } else {
-        setTransactions([]);
-        setTransactionPagination(null);
+        if (
+          axios.isAxiosError(error) &&
+          error.response?.status === 401
+        ) {
+          handleLogout();
+        } else {
+          setTransactions([]);
+          setTransactionPagination(null);
+        }
+      } finally {
+        setLoadingTransactions(false);
       }
-
-    } finally {
-      setLoadingTransactions(false);
-    }
-  },
-  [transactionPage]
-);
+    },
+    [transactionPage]
+  );
 
   useEffect(() => {
-  if (!user || !localStorage.getItem('auth_token')) {
-    return;
-  }
+    if (!user || !localStorage.getItem('auth_token')) {
+      return;
+    }
 
-  let cancelled = false;
+    let cancelled = false;
 
-  Promise.resolve().then(() => {
-    if (cancelled) return;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
 
-    void loadAccounts();
-    void loadTransactions();
-  });
+      void loadAccounts();
+      void loadTransactions();
+    });
 
-  return () => {
-    cancelled = true;
-  };
-}, [user, loadAccounts, loadTransactions]);
+    return () => {
+      cancelled = true;
+    };
+  }, [user, loadAccounts, loadTransactions]);
 
   // ==========================================
   // CREATE WALLET
@@ -460,8 +463,7 @@ setTransactionPagination(data?.pagination ?? null);
         amount: numericAmount,
       };
 
-      const idempotencyKey =
-        `${operation}-${crypto.randomUUID()}`;
+      const idempotencyKey = `${operation}-${crypto.randomUUID()}`;
 
       const result =
         operation === 'deposit'
@@ -478,8 +480,8 @@ setTransactionPagination(data?.pagination ?? null);
       if (axios.isAxiosError(error)) {
         setPostingResult(
           error.response?.data?.error ||
-          error.message ||
-          'The operation failed.'
+            error.message ||
+            'The operation failed.'
         );
       } else {
         setPostingResult(
@@ -506,12 +508,12 @@ setTransactionPagination(data?.pagination ?? null);
               <Wallet className="h-8 w-8" />
             </div>
 
-            <h1 className="text-2xl font-bold text-white">
-              Apex Ledger
+            <h1 className="text-3xl font-semibold tracking-tight text-white">
+              glyde.
             </h1>
 
             <p className="text-sm text-slate-400 mt-2">
-              Secure Banking & FinTech Platform
+              Money moves. Confidence stays.
             </p>
           </div>
 
@@ -552,37 +554,39 @@ setTransactionPagination(data?.pagination ?? null);
 
             <h2 className="text-lg font-semibold text-white mb-1">
               {authMode === 'login'
-                ? 'Welcome back'
-                : 'Create your account'}
+                ? 'Good to see you again.'
+                : "Let's get you started."}
             </h2>
 
             <p className="text-xs text-slate-400 mb-6">
               {authMode === 'login'
-                ? 'Sign in to access your banking dashboard.'
-                : 'Register to start using Apex Ledger.'}
+                ? 'Sign in and pick up where you left off.'
+                : 'Create your account and take the first step with glyde.'}
             </p>
 
             <form onSubmit={handleAuthentication} className="space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Email Address
-                </label>
 
-                <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-500" />
+<div>
+  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+    Email Address
+  </label>
 
-                  <input
-                    type="email"
-                    value={authEmail}
-                    onChange={(e) => setAuthEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    required
-                    maxLength={255}
-                    autoComplete="email"
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
-              </div>
+  <div className="relative">
+    <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-500" />
+
+    <input
+      type="email"
+      value={authEmail}
+      onChange={(e) => setAuthEmail(e.target.value)}
+      placeholder="you@example.com"
+      required
+      maxLength={254}
+      autoComplete="email"
+      className="glyde-currency-select w-full rounded-xl px-3.5 py-2.5 text-xs"
+    />
+  </div>
+</div>
+
 
               <div>
                 <label className="block text-xs font-medium text-slate-300 mb-1.5">
@@ -648,7 +652,7 @@ setTransactionPagination(data?.pagination ?? null);
           </div>
 
           <p className="text-xs text-slate-600 text-center mt-6">
-            Apex Ledger & Bank System · Development Environment
+            glyde. · Your money, in motion.
           </p>
         </div>
       </div>
@@ -669,12 +673,12 @@ setTransactionPagination(data?.pagination ?? null);
           </div>
 
           <div>
-            <h1 className="text-lg font-semibold tracking-tight text-white">
-              Apex Ledger & Bank System
+            <h1 className="text-xl font-semibold tracking-tight text-white">
+              glyde.
             </h1>
 
             <p className="text-xs text-slate-400">
-              High-Concurrency Double-Entry Core Engine
+              Banking, made clearer.
             </p>
           </div>
         </div>
@@ -709,7 +713,7 @@ setTransactionPagination(data?.pagination ?? null);
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-sm font-medium text-slate-300 flex items-center">
                 <Database className="h-4 w-4 mr-2 text-indigo-400" />
-                Live Accounts
+                Your Accounts
               </h2>
 
               <button
@@ -726,7 +730,7 @@ setTransactionPagination(data?.pagination ?? null);
             <div className="space-y-3">
               {loadingAccounts && accounts.length === 0 && (
                 <p className="text-xs text-slate-500">
-                  Loading accounts...
+                  Loading your accounts...
                 </p>
               )}
 
@@ -735,7 +739,7 @@ setTransactionPagination(data?.pagination ?? null);
                   <Wallet className="h-8 w-8 text-indigo-400 mx-auto mb-3" />
 
                   <p className="text-sm text-slate-300 mb-1">
-                    No wallets found
+                    Your wallet starts here
                   </p>
 
                   <p className="text-xs text-slate-500 mb-4">
@@ -773,9 +777,9 @@ setTransactionPagination(data?.pagination ?? null);
                       Account #{index + 1}
                     </span>
 
-                    <span className="px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-800/50 font-mono">
-                      {account.currency}
-                    </span>
+                    <span className="glyde-currency-badge px-2 py-0.5 rounded font-mono">
+  {account.currency}
+</span>
                   </div>
 
                   <div className="text-slate-400 font-mono truncate select-all">
@@ -816,7 +820,7 @@ setTransactionPagination(data?.pagination ?? null);
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
             <h2 className="text-sm font-medium text-slate-300 flex items-center">
               <ShieldCheck className="h-4 w-4 mr-2 text-emerald-400" />
-              Safety & Concurrency Guards
+              Security & Reliability
             </h2>
 
             <div className="space-y-2.5 text-xs text-slate-400">
@@ -843,7 +847,7 @@ setTransactionPagination(data?.pagination ?? null);
               <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-950/40 border border-slate-800/50">
                 <span className="flex items-center">
                   <Server className="h-3.5 w-3.5 mr-2 text-rose-400" />
-                  Idempotency Layer
+                  Idempotency Protection
                 </span>
                 <span className="text-emerald-400 font-medium">
                   Redis Cache
@@ -863,7 +867,7 @@ setTransactionPagination(data?.pagination ?? null);
                 Deposit & Withdraw
               </h2>
               <p className="text-xs text-slate-400 mt-1">
-                Post funds to or from your SGD wallet through the internal ledger.
+                Add or withdraw funds through the internal SGD ledger.
               </p>
             </div>
 
@@ -934,11 +938,11 @@ setTransactionPagination(data?.pagination ?? null);
               <div>
                 <h2 className="text-base font-semibold text-white flex items-center">
                   <ArrowRightLeft className="h-5 w-5 mr-2 text-indigo-400" />
-                  Execute Atomic Transfer
+                  Send Money
                 </h2>
 
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Double-entry ledger transactions with idempotency protection
+                  Secure transfers with double-entry ledger protection.
                 </p>
               </div>
 
@@ -947,7 +951,7 @@ setTransactionPagination(data?.pagination ?? null);
                 onClick={generateNewKey}
                 className="text-xs text-indigo-400 hover:text-indigo-300 bg-indigo-950/50 hover:bg-indigo-900/50 border border-indigo-800/50 px-3 py-1.5 rounded-lg transition"
               >
-                Rotate Key
+                New Key
               </button>
             </div>
 
@@ -1021,7 +1025,7 @@ setTransactionPagination(data?.pagination ?? null);
                   <select
                     value={currency}
                     onChange={(e) => setCurrency(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+                    className="glyde-currency-select w-full rounded-xl px-3.5 py-2.5 text-xs"
                   >
                     <option value="SGD">SGD</option>
                     <option value="USD">USD</option>
@@ -1066,7 +1070,7 @@ setTransactionPagination(data?.pagination ?? null);
                       Processing...
                     </>
                   ) : (
-                    'Execute Transfer'
+                    'Send Transfer'
                   )}
                 </button>
               </div>
@@ -1076,7 +1080,7 @@ setTransactionPagination(data?.pagination ?? null);
           {/* LIVE RESPONSE */}
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
             <h2 className="text-sm font-medium text-slate-300 flex items-center justify-between">
-              <span>Live Ledger Response & Audit Stream</span>
+              <span>Transaction Status</span>
 
               {lastResult?._cached && (
                 <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-mono">
@@ -1093,7 +1097,7 @@ setTransactionPagination(data?.pagination ?? null);
               </div>
             ) : (
               <div className="rounded-xl bg-slate-950/40 border border-slate-800/50 p-8 text-center text-slate-500 text-xs">
-                No transfer executed in this session yet.
+                Your recent transaction activity will appear here.
               </div>
             )}
 
@@ -1101,7 +1105,7 @@ setTransactionPagination(data?.pagination ?? null);
             {history.length > 0 && (
               <div className="mt-4 pt-4 border-t border-slate-800">
                 <h3 className="text-xs font-medium text-slate-400 mb-3">
-                  Recent Request History
+                  Recent Activity
                 </h3>
 
                 <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
@@ -1147,7 +1151,7 @@ setTransactionPagination(data?.pagination ?? null);
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-sm font-medium text-slate-300 flex items-center">
                 <History className="h-4 w-4 mr-2 text-indigo-400" />
-                Transaction History
+                Your Transactions
               </h2>
 
               <button
@@ -1163,11 +1167,11 @@ setTransactionPagination(data?.pagination ?? null);
 
             {loadingTransactions && transactions.length === 0 ? (
               <p className="text-xs text-slate-500">
-                Loading transaction history...
+                Loading your transaction history...
               </p>
             ) : transactions.length === 0 ? (
               <p className="text-xs text-slate-500">
-                No transactions found.
+                No transactions yet. Your activity will appear here.
               </p>
             ) : (
               <div className="space-y-2 max-h-72 overflow-y-auto">
@@ -1210,63 +1214,45 @@ setTransactionPagination(data?.pagination ?? null);
               </div>
             )}
 
-{/* TRANSACTION PAGINATION */}
-{transactionPagination && (
-  <div className="mt-5 pt-4 border-t border-slate-800">
+            {/* TRANSACTION PAGINATION */}
+            {transactionPagination && (
+              <div className="mt-5 pt-4 border-t border-slate-800">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <p className="text-xs text-slate-400">
+                    Page {transactionPagination.page} of{' '}
+                    {transactionPagination.totalPages}
+                    {' · '}
+                    {transactionPagination.total} transactions
+                  </p>
 
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <button
+  type="button"
+  onClick={() => loadTransactions(transactionPage - 1)}
+  disabled={
+    loadingTransactions ||
+    !transactionPagination.hasPreviousPage
+  }
+  className="glyde-pagination-button px-4 py-2 rounded-lg text-xs font-medium transition"
+>
+  Previous
+</button>
 
-      <p className="text-xs text-slate-400">
-        Page {transactionPagination.page} of{' '}
-        {transactionPagination.totalPages}
-        {' · '}
-        {transactionPagination.total} transactions
-      </p>
-
-      <div className="flex items-center gap-2">
-
-        <button
-          type="button"
-          onClick={() =>
-            loadTransactions(transactionPage - 1)
-          }
-          disabled={
-            loadingTransactions ||
-            !transactionPagination.hasPreviousPage
-          }
-          className="px-4 py-2 rounded-lg text-xs font-medium
-            bg-slate-800 border border-slate-700
-            text-slate-300 hover:bg-slate-700
-            disabled:opacity-40 disabled:cursor-not-allowed
-            transition"
-        >
-          Previous
-        </button>
-
-        <button
-          type="button"
-          onClick={() =>
-            loadTransactions(transactionPage + 1)
-          }
-          disabled={
-            loadingTransactions ||
-            !transactionPagination.hasNextPage
-          }
-          className="px-4 py-2 rounded-lg text-xs font-medium
-            bg-indigo-600 border border-indigo-500
-            text-white hover:bg-indigo-500
-            disabled:opacity-40 disabled:cursor-not-allowed
-            transition"
-        >
-          Next
-        </button>
-
-      </div>
-    </div>
-
-  </div>
-)}
-
+<button
+  type="button"
+  onClick={() => loadTransactions(transactionPage + 1)}
+  disabled={
+    loadingTransactions ||
+    !transactionPagination.hasNextPage
+  }
+  className="glyde-pagination-button px-4 py-2 rounded-lg text-xs font-medium transition"
+>
+  Next
+</button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </main>
