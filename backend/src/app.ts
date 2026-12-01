@@ -27,15 +27,12 @@ app.use(helmet());
 // MIDDLEWARE CONFIGURATION
 // ==========================================
 
-const allowedOrigins =
-  process.env.NODE_ENV === 'production'
-    ? [process.env.FRONTEND_URL].filter(
-        (origin): origin is string => Boolean(origin)
-      )
-    : [
-        'http://localhost:5173',
-        'http://localhost:5174',
-      ];
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'https://glyde-financial-systems.vercel.app',
+  ...(process.env.FRONTEND_URL?.split(',').map(origin => origin.trim()) ?? []),
+];
 
 app.use(cors({
   origin: allowedOrigins,
