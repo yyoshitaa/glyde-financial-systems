@@ -414,22 +414,48 @@ export class LedgerService {
       await client.query('ROLLBACK');
 
       // Recover only from an idempotency-key unique constraint violation.
-      if (
-        error.code === '23505' &&
-        error.constraint === 'transactions_idempotency_key_key'
-      ) {
-        const existingTx = await client.query(
-          'SELECT * FROM transactions WHERE idempotency_key = $1',
-          [internalIdempotencyKey]
-        );
+      // Recover only from an idempotency-key unique constraint violation.
+if (
+  error.code === '23505' &&
+  error.constraint === 'transactions_idempotency_key_key'
+) {
+  const existingTx = await client.query(
+    'SELECT * FROM transactions WHERE idempotency_key = $1',
+    [internalIdempotencyKey]
+  );
 
-        if (existingTx.rows.length > 0) {
-          return {
-            status: 'ALREADY_PROCESSED',
-            transaction: existingTx.rows[0]
-          };
-        }
-      }
+  if (existingTx.rows.length > 0) {
+    const existing = existingTx.rows[0];
+
+    const expectedSenderAccountId =
+      data.transactionType === 'DEPOSIT'
+        ? data.clearingAccountId
+        : data.customerAccountId;
+
+    const expectedReceiverAccountId =
+      data.transactionType === 'DEPOSIT'
+        ? data.customerAccountId
+        : data.clearingAccountId;
+
+    const matches =
+      existing.transaction_type === data.transactionType &&
+      existing.sender_account_id === expectedSenderAccountId &&
+      existing.receiver_account_id === expectedReceiverAccountId &&
+      Number(existing.amount) === data.amount &&
+      existing.currency === data.currency;
+
+    if (!matches) {
+      throw new Error(
+        'Idempotency key has already been used with different transaction details'
+      );
+    }
+
+    return {
+      status: 'ALREADY_PROCESSED',
+      transaction: existing
+    };
+  }
+}
 
       throw new Error(
         `Internal Posting Failed: ${error.message}`

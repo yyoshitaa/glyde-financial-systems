@@ -173,22 +173,20 @@ describe('Idempotency Middleware', () => {
     );
   });
 
-  it('should return 500 when Redis lookup fails', async () => {
-    mockGet.mockRejectedValue(new Error('Redis unavailable'));
+  it('should continue when Redis lookup fails', async () => {
+  mockGet.mockRejectedValue(new Error('Redis unavailable'));
 
-    const { req, res, next } = createMocks({
-      userId: 'user-123',
-      idempotencyKey: 'key-123',
-    });
-
-    await idempotencyMiddleware(req, res, next);
-
-    expect(res.status).toHaveBeenCalledWith(500);
-    expect(res.json).toHaveBeenCalledWith({
-      error: 'Internal server error during idempotency check.',
-    });
-    expect(next).not.toHaveBeenCalled();
+  const { req, res, next } = createMocks({
+    userId: 'user-123',
+    idempotencyKey: 'key-123',
   });
+
+  await idempotencyMiddleware(req, res, next);
+
+  expect(next).toHaveBeenCalledOnce();
+  expect(res.status).not.toHaveBeenCalled();
+  expect(res.json).not.toHaveBeenCalled();
+});
 
     it('should log an error when Redis cache write fails', async () => {
     mockSetex.mockRejectedValue(new Error('Redis write failed'));

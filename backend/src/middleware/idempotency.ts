@@ -13,17 +13,16 @@ export const idempotencyMiddleware = async (
 
   if (!userId) {
     return res.status(401).json({
-      error: 'Authentication required.'
+      error: 'Authentication required.',
     });
   }
 
   if (!idempotencyKey) {
     return res.status(400).json({
-      error: 'Missing mandatory X-Idempotency-Key header.'
+      error: 'Missing mandatory X-Idempotency-Key header.',
     });
   }
 
-  // Each user's idempotency keys are isolated.
   const redisKey = `idempotency:${userId}:${idempotencyKey}`;
 
   try {
@@ -34,38 +33,41 @@ export const idempotencyMiddleware = async (
 
       return res.status(parsed.status).json({
         ...parsed.body,
-        _cached: true
+        _cached: true,
       });
     }
-
-    const originalJson = res.json.bind(res);
-
-    res.json = (body: any) => {
-  // Cache successful responses only (HTTP 2xx).
-  if (res.statusCode >= 200 && res.statusCode < 300) {
-    const responseData = {
-      status: res.statusCode,
-      body
-    };
-
-    redisClient.setex(
-      redisKey,
-      86400,
-      JSON.stringify(responseData)
-   ).catch((err: Error) => {
-      console.error('Failed to cache idempotency response:', err);
-    });
-  }
-
-  return originalJson(body);
-};
-
-    next();
   } catch (error) {
-    console.error('Idempotency middleware error:', error);
+    console.error(
+      'Redis idempotency lookup failed. Falling back to PostgreSQL:',
+      error
+    );
 
-    return res.status(500).json({
-      error: 'Internal server error during idempotency check.'
-    });
+    // PostgreSQL remains responsible for idempotency.
+    // Continue without Redis caching.
+    return next();
   }
+
+  const originalJson = res.json.bind(res);
+
+  res.json = (body: any) => {
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      const responseData = {
+        status: res.statusCode,
+        body,
+      };
+
+      redisClient
+        .setex(redisKey, 86400, JSON.stringify(responseData))
+        .catch((err: Error) => {
+          console.error(
+            'Failed to cache idempotency response:',
+            err
+          );
+        });
+    }
+
+    return originalJson(body);
+  };
+
+  return next();
 };
