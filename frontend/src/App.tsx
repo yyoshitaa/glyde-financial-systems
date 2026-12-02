@@ -574,7 +574,7 @@ export default function App() {
       required
       maxLength={254}
       autoComplete="email"
-      className="glyde-currency-select w-full rounded-xl px-3.5 py-2.5 text-xs"
+      className="glyde-currency-select w-full rounded-xl pl-10 pr-3.5 py-2.5 text-xs"
     />
   </div>
 </div>
