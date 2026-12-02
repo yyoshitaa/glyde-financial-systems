@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import axios from 'axios';
 
-import {
+import api, {
   fetchAccounts,
   fetchTransactions,
   executeTransfer,
@@ -317,17 +317,9 @@ export default function App() {
     setWalletError('');
 
     try {
-      // Requires POST /api/accounts to be implemented on backend.
-      await axios.post(
-        'http://localhost:3000/api/accounts',
-        { currency: 'SGD' },
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('auth_token')}`,
-            'Content-Type': 'application/json',
-          },
-        }
-      );
+      await api.post('/accounts', {
+  currency: 'SGD',
+});
 
       await loadAccounts();
     } catch (error: unknown) {
